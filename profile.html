@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCBC Digital Bank - Profile</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: #f4f7fa;
+            color: #333;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #0052cc, #003d99);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: 25px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            margin-top: -50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-bg {
+            background: #0052cc;
+            height: 150px;
+            border-radius: 0 0 40px 40px;
+        }
+
+        .avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 5px solid #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: -85px;
+            background: #fff;
+        }
+
+        .balance-box {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #e0e6ed;
+        }
+
+        .balance-amount {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #0052cc;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-custom {
+            padding: 12px 5px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 400;
+            transition: 0.3s;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-deposit {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .btn-withdraw {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .btn-crypto {
+            background: linear-gradient(135deg, #f39c12 0%, #d35400 100%);
+            color: #fff;
+        }
+
+        .btn-history {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .btn-verify {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .btn-contact {
+            background: linear-gradient(135deg, #06C755 0%, #05a346 100%);
+            color: #fff;
+            grid-column: span 2;
+            font-weight: 500;
+        }
+
+        .btn-miner {
+            background: #0052cc;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .history-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .lang-switch {
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+            margin-right: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 576px) {
+            .balance-amount {
+                font-size: 1.6rem;
+            }
+
+            .profile-card {
+                margin-left: 15px;
+                margin-right: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand" href="#" style="font-size: 16px;">OCBC Digital Bank</a>
+            <div class="d-flex align-items-center">
+                <div class="lang-switch" id="langBtn">TH | EN</div>
+                <button class="btn btn-sm btn-outline-light" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="header-bg"></div>
+
+    <div class="container">
+        <div class="profile-card text-center">
+            <img src="https://api.dicebear.com/9.x/adventurer/svg?seed=Kham" alt="Avatar" class="avatar">
+
+            <h4 id="userName" class="mt-2">...</h4>
+            <p class="text-muted mb-0" id="userEmail" style="font-size: 14px;">-</p>
+            <p class="text-muted" id="userPhone" style="font-size: 14px;">-</p>
+
+            <div class="balance-box">
+                <small class="text-uppercase" id="txt-balance-label" style="letter-spacing: 1px;">ยอดเงินคงเหลือ
+                    (USD)</small>
+                <div class="balance-amount">$ <span id="balance">0.00</span></div>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn-custom btn-deposit" id="depositBtn">
+                    <span>💰</span> <span id="txt-deposit">ฝากเงินปกติ</span>
+                </button>
+
+                <button class="btn-custom btn-crypto" id="cryptoBtn">
+                    <span><i class="fab fa-bitcoin" style="font-size: 20px;"></i></span> <span id="txt-crypto">ฝากผ่าน
+                        Crypto</span>
+                </button>
+
+                <button class="btn-custom btn-withdraw" id="withdrawBtn">
+                    <span>💸</span> <span id="txt-withdraw">ถอนเงิน</span>
+                </button>
+                <button class="btn-custom btn-history" onclick="window.location.href='history.html'">
+                    <span>📜</span> <span id="txt-history">ประวัติ</span>
+                </button>
+                <button class="btn-custom btn-verify" onclick="window.location.href='verify.html'">
+                    <span>🔒</span> <span id="txt-verify">ยืนยันตัวตน</span>
+                </button>
+
+                <button class="btn-custom btn-contact" id="contactAdminBtn"
+                    onclick="window.location.href='https://line.me/ti/p/~YOUR_LINE_ID'">
+                    <span><i class="fab fa-line" style="font-size: 20px;"></i></span> <span
+                        id="txt-contact">ติดต่อฝ่ายดูแลลูกค้า (Line)</span>
+                </button>
+
+                <button class="btn-custom btn-miner" id="txt-invest-info"
+                    onclick="window.location.href='marketing.html'">
+                    ข้อมูลการลงทุน
+                </button>
+            </div>
+        </div>
+
+        <div class="history-card">
+            <h5 class="mb-3 text-center" id="txt-trade-title">💱 ซื้อเงินตราต่างประเทศ</h5>
+            <div class="form-group">
+                <label id="txt-select-currency"
+                    style="font-size: 14px; color: #666; margin-bottom: 8px; display: block;">เลือกสกุลเงินที่ต้องการลงทุน</label>
+                <select id="currencySelect" class="form-control" style="border-radius: 12px; height: 45px;">
+                    <option value="USD">USD - ดอลลาร์สหรัฐ</option>
+                    <option value="CNY">CNY - หยวนจีน</option>
+                    <option value="BTC">BTC - บิตคอยน์</option>
+                    <option value="EUR">EUR - ยูโร</option>
+                    <option value="JPY">JPY - เยนญี่ปุ่น</option>
+                    <option value="THB">THB - บาทไทย</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="number" id="purchaseAmount" class="form-control" placeholder="ระบุจำนวนเงินที่ต้องการเทรด">
+            </div>
+            <div class="form-group">
+                <select id="periodSelect" class="form-control">
+                </select>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" id="tradeBtn"
+                style="border-radius: 15px;">เริ่มการเทรด</button>
+        </div>
+
+        <div class="history-card mb-5">
+            <h6 class="mb-3" id="txt-recent-investors">นักลงทุนล่าสุดในระบบ</h6>
+            <div class="table-responsive">
+                <table class="table table-sm" id="membersTable" style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th id="txt-th-email">Email</th>
+                            <th class="text-right" id="txt-th-balance">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">© 2004 – 2025 OCBC Bank. All Rights Reserved.</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+        import { getDatabase, ref, get, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGZmA7ND52gIKsaUfjprUVW7QZdeU-Kf8",
+            authDomain: "investment-94563.firebaseapp.com",
+            databaseURL: "https://investment-94563-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "investment-94563",
+            storageBucket: "investment-94563.firebasestorage.app",
+            messagingSenderId: "566596545320",
+            appId: "1:566596545320:web:7469c13e5e59579be1fe1d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- ระบบสองภาษา ---
+        let currentLang = localStorage.getItem('lang') || 'th';
+
+        const translations = {
+            th: {
+                balanceLabel: "ยอดเงินคงเหลือ (USD)",
+                deposit: "ฝากเงินปกติ",
+                crypto: "ฝากผ่าน Crypto",
+                withdraw: "ถอนเงิน",
+                history: "ประวัติ",
+                verify: "ยืนยันตัวตน",
+                contact: "ติดต่อฝ่ายดูแลลูกค้า (Line)",
+                investInfo: "ข้อมูลการลงทุน",
+                tradeTitle: "💱 ซื้อเงินตราต่างประเทศ",
+                selectCurrency: "เลือกสกุลเงินที่ต้องการลงทุน",
+                inputPlaceholder: "ระบุจำนวนเงินที่ต้องการเทรด",
+                tradeBtn: "เริ่มการเทรด",
+                recentInvestors: "นักลงทุนล่าสุดในระบบ",
+                thEmail: "อีเมล",
+                thBalance: "ยอดเงิน",
+                cryptoTitle: "ฝากเงินผ่าน Crypto (USDT/BTC)",
+                cryptoText: "กรุณาสแกน QR Code เพื่อโอนเงินเข้าบัญชี Crypto ของระบบ",
+                cryptoWarning: "⚠️ โอนแล้วอย่าลืมแคปหน้าจอยืนยันการโอนฝากให้แอดมินตรวจสอบนะค่ะ",
+                cryptoSupport: "หากโอนแล้วไม่มีเงินเข้าบัญชี กรุณาสอบถามแอดมินทาง Line ทันที",
+                alertSuccess: "สำเร็จ!",
+                alertPending: "ส่งคำขอสำเร็จ!",
+                alertPendingText: "กรุณารอแอดมินตรวจสอบและอนุมัติยอดเงินค่ะ",
+                alertError: "ยอดเงินไม่เพียงพอ!",
+                alertWarning: "ข้อมูลไม่ครบ!",
+                tradePeriods: [
+                    { v: "0.07", t: "7 วัน – กำไร 7%" },
+                    { v: "0.12", t: "1 เดือน – กำไร 12%" },
+                    { v: "0.18", t: "3 เดือน – กำไร 18%" },
+                    { v: "0.30", t: "1ปี – กำไร 30%" },
+                    { v: "0.40", t: "3 ปี – กำไร 40%" }
+                ]
+            },
+            en: {
+                balanceLabel: "Current Balance (USD)",
+                deposit: "Standard Deposit",
+                crypto: "Crypto Deposit",
+                withdraw: "Withdraw",
+                history: "History",
+                verify: "Verification",
+                contact: "Contact Support (Line)",
+                investInfo: "Investment Info",
+                tradeTitle: "💱 Foreign Currency Exchange",
+                selectCurrency: "Select Currency for Investment",
+                inputPlaceholder: "Enter amount to trade",
+                tradeBtn: "Start Trading",
+                recentInvestors: "Recent Investors in System",
+                thEmail: "Email",
+                thBalance: "Balance",
+                cryptoTitle: "Deposit via Crypto (USDT/BTC)",
+                cryptoText: "Please scan QR Code to transfer to system's Crypto wallet",
+                cryptoWarning: "⚠️ After transfer, please take a screenshot and send to admin for verification.",
+                cryptoSupport: "If balance is not updated, please contact admin via Line immediately.",
+                alertSuccess: "Success!",
+                alertPending: "Request Sent!",
+                alertPendingText: "Please wait for admin to verify and approve your deposit.",
+                alertError: "Insufficient Balance!",
+                alertWarning: "Incomplete Data!",
+                tradePeriods: [
+                    { v: "0.07", t: "7 Days – Profit 7%" },
+                    { v: "0.12", t: "1 Month – Profit 12%" },
+                    { v: "0.18", t: "3 Months – Profit 18%" },
+                    { v: "0.30", t: "1 Year – Profit 30%" },
+                    { v: "0.40", t: "3 Years – Profit 40%" }
+                ]
+            }
+        };
+
+        function updateUI() {
+            const t = translations[currentLang];
+            document.getElementById('txt-balance-label').textContent = t.balanceLabel;
+            document.getElementById('txt-deposit').textContent = t.deposit;
+            document.getElementById('txt-crypto').textContent = t.crypto;
+            document.getElementById('txt-withdraw').textContent = t.withdraw;
+            document.getElementById('txt-history').textContent = t.history;
+            document.getElementById('txt-verify').textContent = t.verify;
+            document.getElementById('txt-contact').textContent = t.contact;
+            document.getElementById('txt-invest-info').textContent = t.investInfo;
+            document.getElementById('txt-trade-title').textContent = t.tradeTitle;
+            document.getElementById('txt-select-currency').textContent = t.selectCurrency;
+            document.getElementById('purchaseAmount').placeholder = t.inputPlaceholder;
+            document.getElementById('tradeBtn').textContent = t.tradeBtn;
+            document.getElementById('txt-recent-investors').textContent = t.recentInvestors;
+            document.getElementById('txt-th-email').textContent = t.thEmail;
+            document.getElementById('txt-th-balance').textContent = t.thBalance;
+
+            const periodSelect = document.getElementById('periodSelect');
+            periodSelect.innerHTML = '';
+            t.tradePeriods.forEach(p => {
+                let opt = document.createElement('option');
+                opt.value = p.v;
+                opt.textContent = p.t;
+                periodSelect.appendChild(opt);
+            });
+        }
+
+        document.getElementById('langBtn').onclick = () => {
+            currentLang = currentLang === 'th' ? 'en' : 'th';
+            localStorage.setItem('lang', currentLang);
+            updateUI();
+        };
+
+        updateUI();
+
+        // --- Original Logic ---
+        const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
+        if (!loggedInUser) { window.location.href = "index.html"; }
+
+        const userEmailKey = loggedInUser.email.replace(/\./g, '_');
+        const userRef = ref(db, 'users/' + userEmailKey);
+
+        onValue(userRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                document.getElementById("userName").textContent = data.username || "Member";
+                document.getElementById("userEmail").textContent = data.email;
+                document.getElementById("userPhone").textContent = "Tel: " + (data.phone || "-");
+                document.getElementById("balance").textContent = (data.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+            }
+        });
+
+        document.getElementById("cryptoBtn").onclick = () => {
+            const t = translations[currentLang];
+            Swal.fire({
+                title: t.cryptoTitle,
+                text: t.cryptoText,
+                imageUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=YOUR_CRYPTO_ADDRESS',
+                imageWidth: 200, imageHeight: 200,
+                html: `<p style="color:red; font-weight:bold;">${t.cryptoWarning}</p><p style="font-size:13px;">${t.cryptoSupport}</p>`,
+                confirmButtonText: currentLang === 'th' ? 'รับทราบ' : 'Understood',
+                confirmButtonColor: '#d35400'
+            });
+        };
+
+        function generateRandomMembers() {
+            const tbody = document.querySelector("#membersTable tbody");
+            tbody.innerHTML = "";
+            for (let i = 0; i < 5; i++) {
+                const e = Math.random().toString(36).substring(2, 7) + "***@gmail.com";
+                const b = (Math.random() * 15000 + 500).toLocaleString();
+                tbody.innerHTML += `<tr><td>${e}</td><td class="text-right text-success">$${b}</td></tr>`;
+            }
+        }
+        generateRandomMembers();
+        setInterval(generateRandomMembers, 8000);
+
+        async function handleTransaction(amount, type, status = "Success") {
+            const t = translations[currentLang];
+            const snap = await get(userRef);
+            const currentBalance = snap.val().balance || 0;
+
+            // ถ้าเป็น Success (เช่น เทรด หรือ แอดมินกดอนุมัติมาแล้ว) ถึงจะบวกเงินเข้า Balance
+            if (status === "Success") {
+                const newBalance = currentBalance + amount;
+                if (newBalance < 0) return Swal.fire({ icon: 'error', title: t.alertError });
+                await update(userRef, { balance: newBalance });
+                Swal.fire({ icon: 'success', title: t.alertSuccess, timer: 2000, showConfirmButton: false });
+            } else {
+                // ถ้าเป็น Pending (ฝากเงินปกติ) ไม่ต้องบวกเงิน แต่แจ้งว่ารออนุมัติ
+                Swal.fire({ icon: 'info', title: t.alertPending, text: t.alertPendingText });
+            }
+
+            // บันทึกประวัติการทำรายการทุกครั้ง
+            await push(ref(db, 'transactions/' + userEmailKey), {
+                type: type,
+                amount: Math.abs(amount),
+                date: new Date().toLocaleString(),
+                status: status
+            });
+        }
+
+        // 🆕 ปรับปรุงปุ่มฝากเงิน: ส่งเป็น Pending แทน
+        document.getElementById("depositBtn").onclick = async () => {
+            const { value: amount } = await Swal.fire({
+                title: currentLang === 'th' ? 'แจ้งฝากเงิน' : 'Deposit Request',
+                input: 'number',
+                inputLabel: currentLang === 'th' ? 'กรุณากรอกจำนวนเงิน (USD)' : 'Enter Amount (USD)',
+                showCancelButton: true
+            });
+            if (amount && amount > 0) {
+                // ส่งรายการฝากแบบ Pending (ยอดเงินหน้าสมาชิกจะไม่เปลี่ยนทันที)
+                handleTransaction(parseFloat(amount), "Deposit", "Pending");
+            }
+        };
+
+        document.getElementById("withdrawBtn").onclick = async () => {
+            const { value: amount } = await Swal.fire({ title: currentLang === 'th' ? 'ถอนเงิน' : 'Withdraw', input: 'number', showCancelButton: true });
+            if (amount && amount > 0) handleTransaction(-parseFloat(amount), "Withdraw", "Success");
+        };
+
+        document.getElementById("tradeBtn").onclick = async () => {
+            const t = translations[currentLang];
+            const amountInput = document.getElementById("purchaseAmount");
+            const amount = parseFloat(amountInput.value);
+            const rate = parseFloat(document.getElementById("periodSelect").value);
+            if (!amount || amount <= 0) return Swal.fire({ icon: 'warning', title: t.alertWarning });
+
+            const profit = amount * rate;
+            await handleTransaction(profit, "Trade Profit", "Success");
+            amountInput.value = "";
+        };
+
+        document.getElementById("logoutBtn").onclick = () => {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        };
+    </script>
+</body>
+
+</html>
